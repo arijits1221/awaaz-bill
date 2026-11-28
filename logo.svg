@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Awaaz Bill Logo">
+  <defs>
+    <linearGradient id="awaazGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1aa57c" />
+      <stop offset="55%" stop-color="#0d7ea8" />
+      <stop offset="100%" stop-color="#1966d2" />
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="112" height="112" rx="30" fill="url(#awaazGrad)" />
+  <path
+    d="M62 21L38 63h19l-7 36 27-43H58l4-35z"
+    fill="#ffffff"
+    stroke="#ffffff"
+    stroke-width="2"
+    stroke-linejoin="round"
+  />
+  <path d="M81 47a18 18 0 0 1 0 26" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" />
+  <path d="M89 40a28 28 0 0 1 0 40" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" opacity="0.72" />
+  <path d="M97 33a38 38 0 0 1 0 54" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" opacity="0.45" />
+</svg>

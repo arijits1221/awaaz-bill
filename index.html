@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Awaaz Bill — Voice Electricity Assistant</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@500;700;800&family=Noto+Sans:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="stage">
+    <div class="phone">
+      <div class="screen">
+        <!-- HEADER -->
+        <header class="header">
+          <div class="header-left">
+            <button id="backBtn" class="back hidden" type="button" aria-label="Wapas jayein">
+              &larr; Wapas
+            </button>
+            <img id="headerLogo" class="header-logo" src="logo.svg" alt="" aria-hidden="true" />
+            <span id="headerTitle" class="header-title">Awaaz Bill</span>
+          </div>
+
+          <div class="header-right">
+            <button id="langToggleBtn" class="meter-pill" type="button" aria-label="Bhasha badlein">
+              HI / EN
+            </button>
+            <button id="muteBtn" class="icon-btn" type="button" aria-pressed="false" aria-label="Awaaz band ya chalu karein">
+              <svg id="muteIconOn" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M11 5L6 9H2v6h4l5 4V5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" />
+                <path d="M15.5 8.5a5 5 0 010 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              </svg>
+              <svg id="muteIconOff" class="hidden" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M11 5L6 9H2v6h4l5 4V5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" />
+                <path d="M22 9l-6 6M16 9l6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              </svg>
+            </button>
+            <button id="profileAvatarBtn" class="avatar hidden" type="button" aria-label="Profile kholein">KS</button>
+          </div>
+        </header>
+
+        <!-- STATUS / ERROR BANNER -->
+        <div id="statusBanner" class="glass status-banner hidden" role="status" aria-live="polite">
+          <p id="statusHi" class="status-hi"></p>
+          <p id="statusEn" class="status-en"></p>
+        </div>
+
+        <!-- -1. LANGUAGE SELECTION SCREEN (First screen before Hero) -->
+        <section id="langScreen" class="content active" aria-label="Choose language">
+          <div class="hero-wrap">
+            <img class="hero-logo" src="logo.svg" alt="Awaaz Bill Logo" />
+            <h1 class="hero-title">Awaaz Bill</h1>
+            <p class="hero-purpose">Apni bhasha chuniye</p>
+            <p class="hero-sub">अपनी भाषा चुनें • Choose your language</p>
+          </div>
+
+          <div class="lang-choices">
+            <button class="glass lang-card-btn" type="button" data-lang="hi">
+              <span class="lang-card-main">हिन्दी (Hindi)</span>
+              <span class="lang-card-sub">शुद्ध हिन्दी में पढ़ें और सुनें</span>
+            </button>
+            <button class="glass lang-card-btn" type="button" data-lang="en">
+              <span class="lang-card-main">English</span>
+              <span class="lang-card-sub">Read and listen in English</span>
+            </button>
+            <button class="glass lang-card-btn" type="button" data-lang="hinglish">
+              <span class="lang-card-main">Hinglish</span>
+              <span class="lang-card-sub">Aasaan Hindi + English mein</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- 0. HERO WELCOME PAGE -->
+        <section id="heroScreen" class="content hidden" aria-label="Welcome screen">
+          <div class="hero-wrap">
+            <img class="hero-logo" src="logo.svg" alt="Awaaz Bill Logo" />
+            <h1 id="heroTitle" class="hero-title">Awaaz Bill</h1>
+            <p id="heroPurpose" class="hero-purpose">Bijli ka bill, bolkar samjhiye</p>
+            <p id="heroSub" class="hero-sub">
+              Apne ghar ya dukaan ka bijli bill aasaan Hindi mein sunein, reminder lagayein aur pay karein.
+            </p>
+          </div>
+
+          <div class="hero-actions">
+            <button id="startBtn" class="btn btn-primary" type="button">Shuru karein</button>
+            <button id="heroLoginLink" class="btn btn-glass" type="button">Pehle se account hai? Login</button>
+          </div>
+        </section>
+
+        <!-- 0B. SIGNUP / LOGIN SCREEN -->
+        <section id="authScreen" class="content hidden" aria-label="Signup and Login">
+          <div class="auth-tabs glass">
+            <button id="tabSignup" class="auth-tab active" type="button">Naya Account (Signup)</button>
+            <button id="tabLogin" class="auth-tab" type="button">Login (OTP)</button>
+          </div>
+
+          <!-- SIGNUP FORM -->
+          <form id="signupForm" class="glass auth-card" autocomplete="off">
+            <label class="field-label" for="signupName" id="lblSignupName">Poora Naam (Name)</label>
+            <input id="signupName" class="field-input" type="text" placeholder="Kartik Singh" required />
+
+            <label class="field-label" for="signupMobile" id="lblSignupMobile">Mobile Number</label>
+            <input id="signupMobile" class="field-input" type="tel" placeholder="9876543210" required />
+
+            <div class="label-with-help">
+              <label class="field-label" for="signupConn" id="lblSignupConn">Connection Number</label>
+              <button
+                id="connHelpBtn"
+                class="help-icon-btn"
+                type="button"
+                aria-expanded="false"
+                aria-controls="connHelpBox"
+                aria-label="Connection number kahan milega? (Help)"
+              >
+                ?
+              </button>
+            </div>
+            <div id="connHelpBox" class="glass-strong help-card hidden" role="region" aria-label="Connection number help">
+              <div class="help-title">Connection Number kahan milega?</div>
+              <ul class="help-list">
+                <li><b>1. Purane bijli bill par:</b> Upar ki taraf <i>Account ID</i>, <i>CA Number</i>, ya <i>Consumer No.</i> likha hota hai.</li>
+                <li><b>2. Kitne ank:</b> Ye aam taur par 10 se 12 anko ka number hota hai.</li>
+                <li><b>3. Bill ke SMS mein:</b> Bijli vibhag ke purane SMS mein bhi ye number mil jata hai.</li>
+              </ul>
+            </div>
+            <div class="voice-input-row">
+              <input id="signupConn" class="field-input" type="text" placeholder="Connection number daalein" required />
+              <button id="voiceConnBtn" class="voice-mini-btn" type="button" aria-label="Connection number bolkar daalein">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z" />
+                </svg>
+              </button>
+            </div>
+
+            <button id="verifyConnBtn" class="btn btn-glass" type="button">Connection Jaanch Karein (Verify)</button>
+
+            <div id="verifyResultBox" class="verify-box hidden">
+              <div class="small">Bill par naam (Verified):</div>
+              <div id="verifyBillName" class="verify-name">Kartik Singh</div>
+              <div id="verifyBillMeta" class="small">Ghar (Home) • Chinhat, Lucknow</div>
+            </div>
+
+            <button id="signupSubmitBtn" class="btn btn-primary" type="submit">Save &amp; Aage Badhein</button>
+          </form>
+
+          <!-- LOGIN FORM (Mobile + OTP with Demo code hint) -->
+          <form id="loginForm" class="glass auth-card hidden" autocomplete="off">
+            <label class="field-label" for="loginMobile" id="lblLoginMobile">Mobile Number</label>
+            <input id="loginMobile" class="field-input" type="tel" placeholder="9876543210" required />
+
+            <div class="otp-hint glass-strong">
+              <span>Demo code (OTP): <b>1234</b></span>
+              <button id="sendOtpBtn" class="otp-send-link" type="button">OTP Bhejein</button>
+            </div>
+
+            <label class="field-label" for="loginOtp" id="lblLoginOtp">4-Digit OTP</label>
+            <input id="loginOtp" class="field-input" type="text" inputmode="numeric" maxlength="4" placeholder="1234" required />
+
+            <button id="loginSubmitBtn" class="btn btn-primary" type="submit">Login Karein</button>
+          </form>
+        </section>
+
+        <!-- 0C. PROFILE SCREEN (Multiple connections, Change number, Logout) -->
+        <section id="profileScreen" class="content hidden" aria-label="Profile">
+          <div class="glass auth-card">
+            <div class="bill-top">
+              <div>
+                <div class="small">Account Profile</div>
+                <div id="profileNameDisplay" class="greet">Kartik Singh</div>
+                <div id="profileMobileDisplay" class="small">Mobile: 9876543210</div>
+              </div>
+              <span class="pill ok">Verified</span>
+            </div>
+
+            <!-- Change Mobile Number -->
+            <div class="profile-section">
+              <label class="field-label" for="changeMobileInput">Mobile Number Badlein</label>
+              <div class="voice-input-row">
+                <input id="changeMobileInput" class="field-input" type="tel" placeholder="Naya mobile number" />
+                <button id="saveMobileBtn" class="btn-send" type="button">Save</button>
+              </div>
+            </div>
+
+            <!-- Change Language -->
+            <div class="profile-section">
+              <span class="field-label" id="lblProfileLang">Bhasha (Language)</span>
+              <div class="lang-mini-row">
+                <button class="lang-mini-btn" type="button" data-lang="hi">हिन्दी</button>
+                <button class="lang-mini-btn" type="button" data-lang="en">English</button>
+                <button class="lang-mini-btn" type="button" data-lang="hinglish">Hinglish</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Saved Connections + Add Second Meter -->
+          <div class="glass auth-card">
+            <div class="small">Aapke Connections (Meters)</div>
+            <ul id="profileMetersList" class="history-list"></ul>
+
+            <div class="profile-section">
+              <label class="field-label" for="addMeterConn">Doosra Meter Jodein</label>
+              <div class="voice-input-row">
+                <input id="addMeterConn" class="field-input" type="text" placeholder="Meter number daalein ya bolein" />
+                <button id="voiceAddMeterBtn" class="voice-mini-btn" type="button" aria-label="Meter number bolkar daalein">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z" />
+                  </svg>
+                </button>
+              </div>
+              <div id="addMeterVerifyBox" class="verify-box hidden">
+                <div class="small">Verified Meter:</div>
+                <div id="addMeterVerifyName" class="verify-name"></div>
+              </div>
+              <button id="addMeterBtn" class="btn btn-primary" type="button">Verify &amp; Meter Jodein</button>
+            </div>
+          </div>
+
+          <button id="logoutBtn" class="btn btn-glass logout-btn" type="button">Logout</button>
+        </section>
+
+        <!-- 1. HOME DASHBOARD SCREEN -->
+        <section id="homeScreen" class="content hidden" aria-label="Home dashboard">
+          <div>
+            <p id="greetText" class="greet">Namaste, Kartik ji</p>
+            <p id="greetSubText" class="greet-sub">Aapka bill ek nazar mein</p>
+          </div>
+
+          <div class="glass bill-card" id="homeBillCard">
+            <div class="bill-top">
+              <div>
+                <div class="small" id="homeBillLabel">Is mahine ka bill</div>
+                <div id="homeAmount" class="amount">Rs 1,240</div>
+                <div id="homeConn" class="small">Connection 4417-223-890</div>
+              </div>
+              <span id="homeDuePill" class="pill">5 din baaki</span>
+            </div>
+            <div class="progress"><span></span></div>
+            <div class="bill-foot">
+              <span id="homeDueDate" class="small">Due: --</span>
+              <div class="bill-foot-pills">
+                <button id="switchMeterBtn" class="meter-pill hidden" type="button" aria-label="Meter badlein">
+                  <span id="switchMeterLabel">Ghar</span> &#8645;
+                </button>
+                <span id="homeReminderPill" class="pill ok hidden">Reminder: 2 din pehle</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="glass action" type="button" data-query="Yeh charge kyun badha?">
+              <span class="ico" aria-hidden="true">&#128161;</span>
+              <span id="tileExplain">Kyun badha?</span>
+            </button>
+            <button class="glass action" type="button" data-query="Reminder lagao">
+              <span class="ico" aria-hidden="true">&#9200;</span>
+              <span id="tileReminder">Reminder</span>
+            </button>
+            <button class="glass action" type="button" data-query="Bill history">
+              <span class="ico" aria-hidden="true">&#128200;</span>
+              <span id="tileHistory">Itihaas</span>
+            </button>
+          </div>
+
+          <div class="mic-dock">
+            <button id="micBtn" class="mic" type="button" aria-label="Bolkar poochiye">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z" />
+              </svg>
+            </button>
+            <div class="mic-caption">
+              <span id="micCaptionMain">Bolkar poochiye</span>
+              <small id="micCaptionSub">Tap karke bolein</small>
+            </div>
+            <button id="toggleTextLink" class="secondary-link" type="button">
+              Likh kar poochiye (Type instead)
+            </button>
+          </div>
+        </section>
+
+        <!-- 2. LISTENING SCREEN -->
+        <section id="listeningScreen" class="content hidden" aria-label="Listening">
+          <div class="glass listen-card">
+            <div class="wave" aria-hidden="true">
+              <span style="height:18px"></span>
+              <span style="height:34px"></span>
+              <span style="height:58px"></span>
+              <span style="height:28px"></span>
+              <span style="height:48px"></span>
+              <span style="height:22px"></span>
+              <span style="height:40px"></span>
+              <span style="height:26px"></span>
+            </div>
+            <p id="transcriptPreview" class="listen-quote">"Boliye..."</p>
+            <p class="listen-sub">Aapki awaaz pehchani ja rahi hai</p>
+          </div>
+
+          <div class="glass hint-box">
+            Awaaz kaam na kare to neeche diye buttons dabayein.
+          </div>
+
+          <div class="btn-col">
+            <button class="btn btn-glass quick-btn" type="button" data-query="Bill kitna hai?">Bill kitna hai?</button>
+            <button class="btn btn-glass quick-btn" type="button" data-query="Kab tak dena hai?">Kab tak dena hai?</button>
+            <button class="btn btn-glass quick-btn" type="button" data-query="Reminder lagao">Reminder lagao</button>
+          </div>
+        </section>
+
+        <!-- 3. CONVERSATION / ANSWER / CONFIRM / SUCCESS SCREEN -->
+        <section id="responseScreen" class="content hidden" aria-label="Answer screen">
+          <div id="userBubble" class="bubble user hidden"></div>
+
+          <div class="glass bubble bot">
+            <div class="who">Awaaz Bill</div>
+            <div id="answerText"></div>
+          </div>
+
+          <div id="successCheckWrap" class="hidden" style="text-align:center;">
+            <div class="check" aria-hidden="true">&#10003;</div>
+            <p class="greet" style="margin-top:8px;">Bijli bill bhar diya</p>
+          </div>
+
+          <div id="detailCard" class="glass detail-card hidden">
+            <div id="detailHead" class="bill-top hidden">
+              <div>
+                <div id="detailLabel" class="small">Amount</div>
+                <div id="detailAmount" class="amount"></div>
+              </div>
+              <span id="detailPill" class="pill hidden"></span>
+            </div>
+            <div id="detailRows" class="detail-rows"></div>
+          </div>
+
+          <div id="compareCard" class="glass compare hidden">
+            <div class="small" style="margin-bottom:4px;">Units ki tulna</div>
+            <div class="bar-row">
+              <span class="name">Pichle mahine</span>
+              <div class="bar prev"><span id="prevBarFill"></span></div>
+              <span id="prevBarVal" class="val">142</span>
+            </div>
+            <div class="bar-row">
+              <span class="name">Is mahine</span>
+              <div class="bar now"><span id="nowBarFill"></span></div>
+              <span id="nowBarVal" class="val">186</span>
+            </div>
+          </div>
+
+          <ol id="walkthroughList" class="walkthrough-list hidden"></ol>
+          <ul id="historyList" class="history-list hidden"></ul>
+
+          <div id="tipBox" class="glass hint-box hidden"></div>
+          <div id="simTag" class="sim-tag hidden">Simulated payment. No money was transferred.</div>
+          <div id="followUpBubble" class="glass bubble bot hidden" style="font-size:17px;"></div>
+
+          <div id="extraActions" class="btn-col hidden">
+            <a id="helplineLink" class="btn btn-glass link-btn hidden" href="tel:1912">1912 Helpline par call karein</a>
+            <button id="shareReceiptBtn" class="btn btn-glass hidden" type="button">Receipt bhejein (WhatsApp)</button>
+            <button id="walkthroughBtn" class="btn btn-glass hidden" type="button">Pura bill sunein</button>
+          </div>
+
+          <div id="fallbackBtns" class="btn-col hidden">
+            <button class="btn btn-glass quick-btn" type="button" data-query="Bill kitna hai?">Bill kitna hai?</button>
+            <button class="btn btn-glass quick-btn" type="button" data-query="Kab tak dena hai?">Kab tak dena hai?</button>
+            <button class="btn btn-glass quick-btn" type="button" data-query="Reminder lagao">Reminder lagao</button>
+          </div>
+
+          <div class="response-footer">
+            <div id="actionRow" class="btn-row hidden">
+              <button id="primaryActionBtn" class="btn btn-primary" type="button">Haan</button>
+              <button id="secondaryActionBtn" class="btn btn-glass" type="button">Nahi</button>
+            </div>
+            <div class="compact-mic-bar">
+              <button id="replayBtn" class="btn-mini glass" type="button" aria-label="Phir se sunein">Sunein</button>
+              <button id="responseMicBtn" class="mic mic-sm" type="button" aria-label="Bolkar jawab dein">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z" />
+                </svg>
+              </button>
+              <button id="toggleTextLink2" class="btn-mini glass" type="button">Likhein</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECONDARY TEXT INPUT DRAWER -->
+        <form id="textForm" class="glass-strong text-form hidden" autocomplete="off">
+          <label for="textInput" class="sr-only">Sawal likhein</label>
+          <input id="textInput" class="text-input" type="text" placeholder="Yahan likhein (jaise: Bill kitna hai?)" />
+          <button class="btn-send" type="submit" aria-label="Bhejein">Bhejein</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="mockBillData.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
