@@ -721,6 +721,12 @@
       stopLiveVisualizer();
       if (latestTranscript && !handledCurrentUtterance) {
         commitTranscript(latestTranscript);
+        return; // commitTranscript will call handleUserInput → showResponseView
+      }
+      // Only show listening screen again if we're STILL on the listening screen
+      // (don't override a response/home screen that was just rendered)
+      if (state.screen === "listening") {
+        showListeningScreen();
       }
     };
 
@@ -814,19 +820,22 @@
     if (["sahi hai", "sahi ba", "galat", "accuracy", "check karo", "सही है", "गलत"].some((t) => text.includes(t))) return "bill_accuracy";
     if (["subsidy", "free unit", "muft", "maafi", "chhoot", "choot", "yojana", "सब्सिडी", "मुफ्त", "माफी"].some((t) => text.includes(t))) return "subsidy_info";
     if (["samjhao", "pura bill", "poora bill", "walkthrough", "line by line", "padho", "समझाओ", "पूरा बिल", "पढ़ो"].some((t) => text.includes(t))) return "walkthrough";
-    if (["history", "itihaas", "3 mahine", "teen mahine", "purana bill", "record", "इतिहास", "तीन महीने", "पुराना बिल"].some((t) => text.includes(t))) return "bill_history";
     if (["alert", "warning", "savdhani", "khapat", "अलर्ट", "चेतावनी", "सावधानी"].some((t) => text.includes(t))) return "usage_alert";
 
     // ── Bill comparison / trend (MUST come before explain_charge and bill_amount) ──
     const compareTrend = [
       "pichhali bar se", "pichli bar se", "pichle se", "pichle mahine se", "pichle bill se",
       "last bar se", "last mahine se", "pichhle se", "pichhale se",
+      "last month", "last bar", "last mahine", "pichle mahine ka", "last ka bill",
       "increase hua", "decrease hua", "badh gaya", "kam hua", "badha hai kya",
       "compare karo", "compare kar", "tulna karo", "तुलना करो", "pichle se kitna",
       "kitna badha", "kitna kam", "jyaada hai kya", "zyada hai kya",
       "कितना बढ़ा", "पिछले से", "पिछली बार से", "पिछले महीने से",
     ];
     if (compareTrend.some((t) => text.includes(t))) return "bill_compare";
+
+    // bill_history: explicit history/record request
+    if (["history", "itihaas", "3 mahine", "teen mahine", "purana bill", "record", "इतिहास", "तीन महीने", "पुराना बिल"].some((t) => text.includes(t))) return "bill_history";
 
     const explainTerms = ["kyun", "kyu", "kahe", "badha", "badh gail", "zyada", "jyada", "etana", "increase", "explain", "wajah", "क्यों", "काहे", "बढ़ा", "ज्यादा"];
     if (explainTerms.some((t) => text.includes(t))) return "explain_charge";
@@ -836,8 +845,12 @@
 
     if (["reminder", "remind", "yaad", "alarm", "lagao", "रिमाइंडर", "याद", "लगाओ"].some((t) => text.includes(t))) return "reminder";
 
-    const dueTerms = ["kab", "kab le", "tak", "due", "date", "last", "tarikh", "tareekh", "aakhiri", "akhiri", "कब", "तक", "तारीख", "अंतिम", "आखिरी"];
+    // dueTerms: "last" removed — too ambiguous (hits "last month" etc). Use specific due-date phrases only.
+    const dueTerms = ["kab tak", "kab le", "due date", "due kab", "last date", "jama karna", "tarikh", "tareekh", "aakhiri date", "akhiri date", "aakhiri din", "कब तक", "तारीख", "अंतिम", "आखिरी"];
     if (dueTerms.some((t) => text.includes(t))) return "due_date";
+
+    // "kab" alone → due_date, but only if no compare keyword already matched above
+    if (text.includes("kab") && !text.includes("month") && !text.includes("mahine") && !text.includes("bar")) return "due_date";
 
     const billTerms = ["bill", "bijli", "kitna", "kitne", "ketna", "kaatna", "aail", "bhail", "amount", "rupaye", "unit", "बिल", "बिजली", "कितना", "केतना", "रुपये", "यूनिट"];
     if (billTerms.some((t) => text.includes(t))) return "bill_amount";
