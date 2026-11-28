@@ -834,8 +834,18 @@
     ];
     if (compareTrend.some((t) => text.includes(t))) return "bill_compare";
 
-    // bill_history: explicit history/record request (3 or 6 months)
-    if (["history", "itihaas", "3 mahine", "teen mahine", "6 mahine", "6 month", "6 months", "six month", "chhah mahine", "che mahine", "pichle 6", "pichle 3", "purana bill", "record", "इतिहास", "तीन महीने", "छह महीने", "पुराना बिल"].some((t) => text.includes(t))) return "bill_history";
+    // Specific month name query (e.g. "June ka bill", "अक्टूबर का बिल")
+    if (extractSpecificMonth(text)) return "bill_month";
+
+    // bill_history: explicit history/record or N-months request (e.g. "पिछले चार महीने का बिल बताओ")
+    const hasMonthWord = ["mahine", "mahina", "month", "months", "महीने", "महीना", "महीनों"].some((w) => text.includes(w));
+    const reqMonths = extractRequestedMonths(text);
+    if (
+      (hasMonthWord && (reqMonths > 0 || text.includes("pichle") || text.includes("pichhle") || text.includes("last") || text.includes("पिछले") || text.includes("पिछला"))) ||
+      ["history", "itihaas", "purana bill", "record", "इतिहास", "पुराना बिल", "पिछले बिल"].some((t) => text.includes(t))
+    ) {
+      return "bill_history";
+    }
 
     const explainTerms = ["kyun", "kyu", "kahe", "badha", "badh gail", "zyada", "jyada", "etana", "increase", "explain", "wajah", "क्यों", "काहे", "बढ़ा", "ज्यादा"];
     if (explainTerms.some((t) => text.includes(t))) return "explain_charge";
@@ -1310,20 +1320,86 @@
     playStep(0);
   }
 
-  function handleBillHistory() {
+  function extractRequestedMonths(raw) {
+    const text = (raw || "").toLowerCase();
+    const digitMatch = text.match(/(?:^|[^\d])([1-6])(?:[^\d]|$)/);
+    if (digitMatch) return parseInt(digitMatch[1], 10);
+    const hasWord = (w) => new RegExp(`(^|[\\s,।.])${w}($|[\\s,।.])`, "i").test(text);
+    const wordMap = [
+      [["ek", "one", "एक", "१"], 1],
+      [["do", "two", "दो", "२"], 2],
+      [["teen", "tin", "three", "तीन", "३"], 3],
+      [["char", "chaar", "four", "चार", "४"], 4],
+      [["paanch", "panch", "five", "पांच", "पाँच", "५"], 5],
+      [["chhah", "che", "chhe", "six", "छह", "छे", "६"], 6],
+    ];
+    for (const [words, num] of wordMap) {
+      if (words.some((w) => hasWord(w))) return num;
+    }
+    return 0;
+  }
+
+  function extractSpecificMonth(raw) {
+    const text = (raw || "").toLowerCase();
+    const months = [
+      { key: "October", terms: ["october", "oct", "अक्टूबर"] },
+      { key: "September", terms: ["september", "sep", "sept", "सितंबर", "सितम्बर"] },
+      { key: "August", terms: ["august", "aug", "अगस्त"] },
+      { key: "July", terms: ["july", "jul", "जुलाई"] },
+      { key: "June", terms: ["june", "jun", "जून"] },
+      { key: "May", terms: ["may", "मई"] },
+    ];
+    for (const m of months) {
+      if (m.terms.some((t) => text.includes(t))) return m.key;
+    }
+    return null;
+  }
+
+  function handleBillHistory(rawText) {
     const data = getActiveData();
     state.awaitingConfirmation = null;
     state.awaitingInput = null;
-    const count = data.history.length;
-    const parts = data.history.map((h) => `${h.month} mein ${h.amount} rupaye`);
+    const requested = extractRequestedMonths(rawText);
+    const count = requested > 0 ? Math.min(requested, data.history.length) : data.history.length;
+    const items = data.history.slice(0, count);
+    const parts = items.map((h) => `${h.month} mein ${h.amount} rupaye`);
     showResponseView({
       title: `Pichle ${count} mahine`,
       answerHi: `Pichle ${count} mahine ka bill record (${data.labelHi}):`,
       speechHi: `Pichle ${count} mahine ka bill: ${parts.join(", ")}.`,
-      historyItems: data.history,
+      historyItems: items,
       primaryLabel: "Home par jayein",
       hideSecondary: true,
       onPrimary: () => goHome(),
+    });
+  }
+
+  function handleSpecificMonthBill(rawText) {
+    const data = getActiveData();
+    state.awaitingConfirmation = null;
+    state.awaitingInput = null;
+    const monthName = extractSpecificMonth(rawText);
+    const entry = data.history.find((h) => h.month === monthName);
+    if (!entry) {
+      handleBillHistory("");
+      return;
+    }
+    showResponseView({
+      title: `${entry.month} ka bill`,
+      answerHi: `${entry.month} mein ${data.labelHi} ka bill Rs ${entry.amount.toLocaleString("en-IN")} tha (${entry.units} units).`,
+      speechHi: `${entry.month} mein aapka bill ${entry.amount} rupaye tha, kul ${entry.units} units kharch hue the.`,
+      detailLabel: `${entry.month} Bill`,
+      detailAmount: `Rs ${entry.amount.toLocaleString("en-IN")}`,
+      detailPill: "Paid",
+      rows: [
+        { label: "Connection", value: data.connectionNumber },
+        { label: "Units", value: `${entry.units} units` },
+        { label: "Paid Date", value: entry.paidDate },
+      ],
+      primaryLabel: "Pura 6-month record",
+      secondaryLabel: "Home",
+      onPrimary: () => handleBillHistory(""),
+      onSecondary: () => goHome(),
     });
   }
 
@@ -1631,7 +1707,8 @@
       case "bill_accuracy": handleBillAccuracy(); break;
       case "subsidy_info": handleSubsidyInfo(); break;
       case "walkthrough": handleWalkthrough(); break;
-      case "bill_history": handleBillHistory(); break;
+      case "bill_history": handleBillHistory(clean); break;
+      case "bill_month": handleSpecificMonthBill(clean); break;
       case "usage_alert": handleUsageAlert(); break;
       case "confirm": handleConfirm(); break;
       case "bill_amount": handleBillAmount(); break;
