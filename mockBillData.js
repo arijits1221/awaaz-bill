@@ -49,6 +49,9 @@ window.MOCK_CONNECTIONS = {
       { month: "October", units: 142, amount: 890, paidDate: "3 Nov 2026" },
       { month: "September", units: 135, amount: 840, paidDate: "4 Oct 2026" },
       { month: "August", units: 148, amount: 930, paidDate: "2 Sep 2026" },
+      { month: "July", units: 162, amount: 1040, paidDate: "3 Aug 2026" },
+      { month: "June", units: 170, amount: 1110, paidDate: "4 Jul 2026" },
+      { month: "May", units: 128, amount: 790, paidDate: "3 Jun 2026" },
     ],
   },
 
@@ -96,6 +99,9 @@ window.MOCK_CONNECTIONS = {
       { month: "October", units: 214, amount: 1620, paidDate: "5 Nov 2026" },
       { month: "September", units: 205, amount: 1550, paidDate: "4 Oct 2026" },
       { month: "August", units: 220, amount: 1680, paidDate: "3 Sep 2026" },
+      { month: "July", units: 235, amount: 1810, paidDate: "4 Aug 2026" },
+      { month: "June", units: 245, amount: 1890, paidDate: "3 Jul 2026" },
+      { month: "May", units: 192, amount: 1450, paidDate: "5 Jun 2026" },
     ],
   },
 };

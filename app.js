@@ -834,8 +834,8 @@
     ];
     if (compareTrend.some((t) => text.includes(t))) return "bill_compare";
 
-    // bill_history: explicit history/record request
-    if (["history", "itihaas", "3 mahine", "teen mahine", "purana bill", "record", "इतिहास", "तीन महीने", "पुराना बिल"].some((t) => text.includes(t))) return "bill_history";
+    // bill_history: explicit history/record request (3 or 6 months)
+    if (["history", "itihaas", "3 mahine", "teen mahine", "6 mahine", "6 month", "6 months", "six month", "chhah mahine", "che mahine", "pichle 6", "pichle 3", "purana bill", "record", "इतिहास", "तीन महीने", "छह महीने", "पुराना बिल"].some((t) => text.includes(t))) return "bill_history";
 
     const explainTerms = ["kyun", "kyu", "kahe", "badha", "badh gail", "zyada", "jyada", "etana", "increase", "explain", "wajah", "क्यों", "काहे", "बढ़ा", "ज्यादा"];
     if (explainTerms.some((t) => text.includes(t))) return "explain_charge";
@@ -1262,7 +1262,7 @@
       answerHi: `${trendSpeech} ${whyNote}`,
       speechHi: `${trendSpeech} ${whyNote}`,
       rows,
-      tip: `Avg (3 mahine): ${Math.round(data.history.reduce((s, h) => s + h.units, 0) / data.history.length)} units per mahine`,
+      tip: `Avg (${data.history.length} mahine): ${Math.round(data.history.reduce((s, h) => s + h.units, 0) / data.history.length)} units per mahine`,
       primaryLabel: "Bill kyun badha?",
       secondaryLabel: "Pay karein",
       onPrimary: () => handleExplainCharge(),
@@ -1314,11 +1314,12 @@
     const data = getActiveData();
     state.awaitingConfirmation = null;
     state.awaitingInput = null;
+    const count = data.history.length;
     const parts = data.history.map((h) => `${h.month} mein ${h.amount} rupaye`);
     showResponseView({
-      title: "Pichle 3 mahine",
-      answerHi: `Pichle 3 mahine ka bill record (${data.labelHi}):`,
-      speechHi: `Pichle teen mahine ka bill: ${parts.join(", ")}.`,
+      title: `Pichle ${count} mahine`,
+      answerHi: `Pichle ${count} mahine ka bill record (${data.labelHi}):`,
+      speechHi: `Pichle ${count} mahine ka bill: ${parts.join(", ")}.`,
       historyItems: data.history,
       primaryLabel: "Home par jayein",
       hideSecondary: true,
