@@ -11,7 +11,7 @@ window.MOCK_CONNECTIONS = {
     consumerName: "Kartik Singh",
     connectionNumber: "4417-223-890",
     area: "Chinhat, Lucknow",
-    demoPin: "1234",
+    demoPin: "4567",
     previousMeterReading: 4334,
     thisMonth: {
       units: 186,
@@ -61,7 +61,7 @@ window.MOCK_CONNECTIONS = {
     consumerName: "Kartik Tailor & Repair",
     connectionNumber: "4417-908-112",
     area: "Chinhat Bazaar, Lucknow",
-    demoPin: "1234",
+    demoPin: "4567",
     previousMeterReading: 8120,
     thisMonth: {
       units: 310,

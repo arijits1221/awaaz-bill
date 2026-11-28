@@ -3,6 +3,8 @@
 A responsive, browser-based hackathon prototype of a voice-first electricity bill assistant designed for Indian households and small shopkeepers (modeled for **Kartik Singh**).
 
 > **Demo Notice:** All consumer data, reminders, and payments are **simulated**. No real utility lookup or money transfer takes place.
+>
+> **Demo Credentials (Kartik Singh):** Login OTP = `1234` · Payment PIN = `4567` · Home Meter = `4417-223-890` · Shop Meter = `4417-908-112`
 
 ## Files
 
