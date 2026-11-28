@@ -421,6 +421,34 @@ body {
 .listen-card {
   margin-top: auto;
   padding: 24px 18px;
+  position: relative;
+}
+
+/* ✕ Close button on listening screen */
+.listen-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.3);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1.5px solid rgba(255,255,255,0.4);
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.18s, transform 0.12s;
+  line-height: 1;
+}
+.listen-close:hover {
+  background: rgba(255,80,80,0.18);
+  transform: scale(1.12);
 }
 
 .wave {
@@ -474,6 +502,54 @@ body {
 }
 
 /* Chat Bubbles */
+
+/* Scrollable chat history (previous turns) */
+.chat-log {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 4px 2px 8px;
+  scroll-behavior: smooth;
+}
+.chat-log::-webkit-scrollbar {
+  width: 4px;
+}
+.chat-log::-webkit-scrollbar-track {
+  background: transparent;
+}
+.chat-log::-webkit-scrollbar-thumb {
+  background: rgba(100,160,120,0.35);
+  border-radius: 4px;
+}
+/* Past turn pairs inside the log */
+.chat-log .log-pair {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.chat-log .bubble {
+  opacity: 0.65;
+  font-size: 15px;
+  padding: 8px 12px;
+}
+.chat-log .bubble.bot {
+  font-size: 14px;
+}
+/* Fade-top gradient so old messages fade out gracefully */
+.chat-log::before {
+  content: "";
+  display: block;
+  position: sticky;
+  top: 0;
+  height: 20px;
+  background: linear-gradient(to bottom, var(--bg, #e0f0e9), transparent);
+  pointer-events: none;
+  margin-bottom: -20px;
+  z-index: 1;
+}
+
 .bubble {
   padding: 12px 16px;
   font-size: 20px;

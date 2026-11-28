@@ -91,7 +91,9 @@
   const micBtn = document.getElementById("micBtn");
   const responseMicBtn = document.getElementById("responseMicBtn");
   const transcriptPreview = document.getElementById("transcriptPreview");
+  const listenCloseBtn = document.getElementById("listenCloseBtn");
 
+  const chatLog = document.getElementById("chatLog");
   const userBubble = document.getElementById("userBubble");
   const answerText = document.getElementById("answerText");
   const successCheckWrap = document.getElementById("successCheckWrap");
@@ -154,6 +156,7 @@
     lastSpokenText: "",
     lastUserQuery: "",
     walkthroughRunId: 0,
+    chatHistory: [], // [{user, bot}] all past turns
   };
 
   function saveAccount() {
@@ -606,6 +609,7 @@
   }
 
   function showListeningScreen() {
+    state.prevScreen = state.screen; // remember where we came from
     state.screen = "listening";
     hideAllScreens();
     listeningScreen.classList.remove("hidden");
@@ -862,6 +866,43 @@
     applyLanguage();
   }
 
+  // --- Chat History Log ---
+  function pushToChatLog(userText, botText) {
+    if (!userText && !botText) return;
+    state.chatHistory.push({ user: userText || "", bot: botText || "" });
+  }
+
+  function renderChatLog() {
+    if (!chatLog) return;
+    chatLog.innerHTML = "";
+    if (state.chatHistory.length === 0) return;
+    // Show all history turns except the current one (last item rendered live)
+    const toShow = state.chatHistory.slice(0, -1); // last item is current turn
+    toShow.forEach(({ user, bot }) => {
+      const pair = document.createElement("div");
+      pair.className = "log-pair";
+      if (user) {
+        const u = document.createElement("div");
+        u.className = "bubble user";
+        u.textContent = user;
+        pair.appendChild(u);
+      }
+      if (bot) {
+        const b = document.createElement("div");
+        b.className = "glass bubble bot";
+        const who = document.createElement("div");
+        who.className = "who";
+        who.textContent = "Awaaz Bill";
+        b.appendChild(who);
+        b.appendChild(document.createTextNode(bot));
+        pair.appendChild(b);
+      }
+      chatLog.appendChild(pair);
+    });
+    // Scroll to bottom so newest history is visible
+    chatLog.scrollTop = chatLog.scrollHeight;
+  }
+
   function goHome(spokenFeedback) {
     stopListening();
     stopSpeaking();
@@ -869,6 +910,8 @@
       showHeroScreen();
       return;
     }
+    // Clear chat history when returning to home (fresh session)
+    state.chatHistory = [];
     state.screen = "home";
     state.awaitingConfirmation = null;
     state.awaitingInput = null;
@@ -885,11 +928,21 @@
   function showResponseView(options) {
     stopSpeaking();
     const data = getActiveData();
+
+    // Push previous turn into chat history before overwriting the current view
+    if (state.screen === "response" && state.lastUserQuery) {
+      const prevBotText = answerText ? answerText.textContent : "";
+      pushToChatLog(state.lastUserQuery, prevBotText);
+    }
+
     state.screen = "response";
     hideAllScreens();
     responseScreen.classList.remove("hidden");
     updateHeaderControls(true, options.title || data.labelHi);
     switchMeterLabel.textContent = data.id === "home" ? "Ghar" : "Dukaan";
+
+    // Render history of past turns
+    renderChatLog();
 
     if (state.lastUserQuery) {
       userBubble.textContent = state.lastUserQuery;
@@ -1747,6 +1800,20 @@
 
   walkthroughBtn.addEventListener("click", handleWalkthrough);
   shareReceiptBtn.addEventListener("click", handleShareReceipt);
+
+  // ✕ Close button on listening screen → go back (home or last response)
+  listenCloseBtn.addEventListener("click", () => {
+    stopListening();
+    stopSpeaking();
+    if (state.prevScreen === "response") {
+      // Re-show the response screen (already rendered, just switch back)
+      state.screen = "response";
+      hideAllScreens();
+      responseScreen.classList.remove("hidden");
+    } else {
+      goHome("Sunna rok diya.");
+    }
+  });
 
   actionTiles.forEach((tile) => {
     tile.addEventListener("click", () => {

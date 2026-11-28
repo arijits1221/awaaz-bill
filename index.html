@@ -286,6 +286,7 @@
         <!-- 2. LISTENING SCREEN -->
         <section id="listeningScreen" class="content hidden" aria-label="Listening">
           <div class="glass listen-card">
+            <button id="listenCloseBtn" class="listen-close" type="button" aria-label="Sunna band karein">&#x2715;</button>
             <div class="wave" aria-hidden="true">
               <span style="height:18px"></span>
               <span style="height:34px"></span>
@@ -313,6 +314,11 @@
 
         <!-- 3. CONVERSATION / ANSWER / CONFIRM / SUCCESS SCREEN -->
         <section id="responseScreen" class="content hidden" aria-label="Answer screen">
+
+          <!-- Scrollable chat history (all previous Q&A) -->
+          <div id="chatLog" class="chat-log"></div>
+
+          <!-- Current turn: user bubble + bot answer -->
           <div id="userBubble" class="bubble user hidden"></div>
 
           <div class="glass bubble bot">
