@@ -1,20 +1,37 @@
 # Awaaz Bill — Voice-First Electricity Bill Assistant
 
-A responsive, browser-based hackathon prototype of a voice-first electricity bill assistant designed for Indian households and small shopkeepers (modeled for **Kartik Singh**).
+A responsive, glassmorphism hackathon prototype of a voice-first electricity bill assistant designed for Indian households and small shopkeepers (modeled for sample user **Kartik Singh**). Supports **Hindi**, **English**, and **Hinglish** with Siri-style voice listening, spoken replies, multi-meter switching, 6-month bill history & trend comparison, smart reminders, and PIN-protected simulated payments.
 
-> **Demo Notice:** All consumer data, reminders, and payments are **simulated**. No real utility lookup or money transfer takes place.
->
-> **Demo Credentials (Kartik Singh):** Login OTP = `1234` · Payment PIN = `4567` · Home Meter = `4417-223-890` · Shop Meter = `4417-908-112`
+> **Simulation Notice:** All consumer data, reminders, and payments are **simulated**. No real utility lookup, bank connection, or money transfer takes place.
+
+## Links & Demo Credentials
+
+- **Live App (GitHub Pages):** https://arijits1221.github.io/awaaz-bill/ *(or run locally at `http://localhost:8000`)*
+- **Demo Video:** [Watch Awaaz Bill Demo (`awaaz-bill-demo.webm`)](./awaaz-bill-demo.webm)
+- **GitHub Repository:** https://github.com/arijits1221/awaaz-bill
+- **Demo User:** `Kartik Singh` · **Demo Mobile:** `9876543210`
+- **Demo Login OTP:** `1234`
+- **Demo Payment PIN:** `4567`
+- **Sample Meters:** Home (`4417-223-890`) · Shop (`4417-908-112`)
+
+## Key Features
+
+- **3-Language Voice & UI:** Hindi, English, and Hinglish switcher.
+- **Onboarding & Multi-Meter Profile:** Signup (with `?` consumer-number help and voice meter entry), OTP Login (`1234`), and adding extra meters from Profile.
+- **Siri-Style Listening:** Live audio waveform, 1.2s silence endpointing, `✕` close button, scrollable AI chat history, and quick-tap fallback buttons.
+- **Bill Insights:** Spoken line-by-line walkthrough, 6-month history (supports asking for `last 4 months`, `6 months`, or a specific month), bill comparison (`"Bill zyada hai ya kam hai pichhali bar se?"`), and early high-usage alerts.
+- **Safe Actions:** Confirmation-gated reminders, PIN-protected (`4567`) simulated payments with WhatsApp receipt sharing, `1912` outage helpline, subsidy info, and safety tips.
 
 ## Files
 
-- `index.html` — Single-page accessible layout with large mic hero, response view, quick-question buttons, and secondary text input.
-- `styles.css` — High-contrast, mobile-first styles (`>= 20px` body text, `>= 28px` key numbers, `>= 56px` touch targets, single teal accent `#115E59`, responsive down to `360px`).
-- `mockBillData.js` — Clearly labelled simulated bill data (`Kartik Singh`, `4417-223-890`, `186` units / `₹1,240` this month, `142` units / `₹890` last month, `dueInDays: 5`).
-- `app.js` — Web Speech API (`SpeechRecognition` & `SpeechSynthesis`, `lang: "hi-IN"`), conversation state machine (`haan`/`yes` confirmation gating, `nahi`/`cancel` global reset), and runtime due-date/reminder calculation.
-- `DEMO_SCRIPT.md` — Under-60-second live demo walkthrough.
+- `index.html` — Single-page layout covering Language Picker, Hero, Signup/OTP Login, Profile, Home Dashboard, Listening, and Conversation screens.
+- `styles.css` — Pastel mesh glassmorphism UI (`backdrop-filter`, `>= 56px` touch targets, responsive down to `360px`).
+- `mockBillData.js` — Sample simulated bill data (6-month history, usage baselines, outage status, and demo PIN `4567`).
+- `app.js` — Web Speech API (`SpeechRecognition` & `SpeechSynthesis`), intent parser, scrollable chat history, and state machine.
+- `awaaz-bill-demo.webm` — 2m 27s voice-first demo video with spoken narration.
+- `DEMO_SCRIPT.md` — 60-second live pitch script.
 
-## How to Run
+## How to Run Locally
 
 Serve the folder over `localhost` (or HTTPS) so the browser allows microphone access:
 
@@ -32,4 +49,4 @@ Then open `http://localhost:8000` in your browser.
 
 - **Chrome on Android gives the most reliable speech recognition** for `hi-IN` (Hindi / Hinglish).
 - Desktop Chrome and Edge also support `webkitSpeechRecognition` over `http://localhost` or `https://`.
-- Firefox and some iOS/desktop browsers do not support `SpeechRecognition`. When unsupported or if microphone permission is denied, the app displays a Hindi + English notice and remains fully usable via the **3 large question buttons** (`Bill kitna hai?`, `Kab tak dena hai?`, `Reminder lagao`) and the secondary text input at the bottom.
+- When speech recognition is unavailable or in a noisy room, all features remain usable via the **quick-question buttons** and the **Likhein** text drawer.
