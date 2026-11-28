@@ -767,9 +767,26 @@
 
     const cancelTerms = [
       "nahi", "nahin", "naahi", "cancel", "stop", "wapas", "back",
-      "band kar", "chhod da", "ruko", "नहीं", "नाहीं", "रद्द", "कैंसल", "वापस", "रुको",
+      "band kar", "chhod da", "ruko", "mat", "don't", "dont", "no need", "rehne do",
+      "नहीं", "नाहीं", "रद्द", "कैंसल", "वापस", "रुको", "मत", "रहने दो",
     ];
-    if (text === "no" || text === "na" || text === "ना" || cancelTerms.some((t) => text.includes(t))) {
+    // Specific negative commands for reminder / payment: e.g. "mat set karo reminder", "reminder mat lagao"
+    const isNegativePhrase =
+      text.includes("mat ") ||
+      text.includes(" mat") ||
+      text.includes("nahi") ||
+      text.includes("nahin") ||
+      text.includes("don't") ||
+      text.includes("dont") ||
+      text.includes("no ");
+
+    if (
+      text === "no" ||
+      text === "na" ||
+      text === "ना" ||
+      (isNegativePhrase && (text.includes("reminder") || text.includes("pay") || text.includes("set"))) ||
+      cancelTerms.some((t) => text === t || text.startsWith(t + " ") || text.endsWith(" " + t))
+    ) {
       return "cancel";
     }
 
@@ -1419,7 +1436,20 @@
 
     const intent = parseIntent(clean);
     if (intent === "cancel") {
-      goHome("Theek hai.");
+      const isDecliningFollowup = state.screen === "response" && state.awaitingConfirmation;
+      state.awaitingConfirmation = null;
+      if (isDecliningFollowup) {
+        showResponseView({
+          title: "Theek hai",
+          answerHi: "Theek hai, reminder nahi lagaya gaya. Kuch aur poochhein ya home par jayein.",
+          speechHi: "Theek hai, reminder nahi lagaya gaya.",
+          primaryLabel: "Home par jayein",
+          hideSecondary: true,
+          onPrimary: () => goHome(),
+        });
+      } else {
+        goHome("Theek hai.");
+      }
       return;
     }
     if (intent === "safety_alert") {
