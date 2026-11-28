@@ -813,6 +813,17 @@
     if (["history", "itihaas", "3 mahine", "teen mahine", "purana bill", "record", "इतिहास", "तीन महीने", "पुराना बिल"].some((t) => text.includes(t))) return "bill_history";
     if (["alert", "warning", "savdhani", "khapat", "अलर्ट", "चेतावनी", "सावधानी"].some((t) => text.includes(t))) return "usage_alert";
 
+    // ── Bill comparison / trend (MUST come before explain_charge and bill_amount) ──
+    const compareTrend = [
+      "pichhali bar se", "pichli bar se", "pichle se", "pichle mahine se", "pichle bill se",
+      "last bar se", "last mahine se", "pichhle se", "pichhale se",
+      "increase hua", "decrease hua", "badh gaya", "kam hua", "badha hai kya",
+      "compare karo", "compare kar", "tulna karo", "तुलना करो", "pichle se kitna",
+      "kitna badha", "kitna kam", "jyaada hai kya", "zyada hai kya",
+      "कितना बढ़ा", "पिछले से", "पिछली बार से", "पिछले महीने से",
+    ];
+    if (compareTrend.some((t) => text.includes(t))) return "bill_compare";
+
     const explainTerms = ["kyun", "kyu", "kahe", "badha", "badh gail", "zyada", "jyada", "etana", "increase", "explain", "wajah", "क्यों", "काहे", "बढ़ा", "ज्यादा"];
     if (explainTerms.some((t) => text.includes(t))) return "explain_charge";
 
@@ -1078,13 +1089,35 @@
     });
   }
 
+  function askReminderConfirm() {
+    // Ask before setting — user must say "Haan" to confirm
+    const dates = getDates();
+    state.awaitingConfirmation = "reminder";
+    state.awaitingInput = null;
+    showResponseView({
+      title: "Reminder lagaun?",
+      answerHi: `${dates.dueDisplay} se 2 din pehle (${dates.reminderDisplay}) ko reminder lagaun?`,
+      speechHi: `${dates.reminderSpeech} se do din pehle reminder lagaun?`,
+      detailLabel: "Reminder Date",
+      detailAmount: dates.reminderDisplay,
+      detailPill: "2 din pehle",
+      rows: [
+        { label: "Bill Due Date", value: dates.dueDisplay },
+      ],
+      followUpHi: "Haan bolein reminder lagane ke liye.",
+      primaryLabel: "Haan, lagao",
+      secondaryLabel: "Nahi",
+      onPrimary: () => handleSetReminder(),
+    });
+  }
+
   function handleSetReminder() {
     const dates = getDates();
     state.reminderSet[state.connectionKey] = true;
     state.awaitingConfirmation = "pay_offer";
     state.awaitingInput = null;
     showResponseView({
-      title: "Reminder set",
+      title: "Reminder set ✓",
       answerHi: `Reminder set: 2 din pehle. ${dates.reminderDisplay} ko aapko yaad dilaya jayega.`,
       speechHi: `Theek hai, ${dates.reminderSpeech} ka reminder set ho gaya hai. Ye aakhiri tareekh se 2 din pehle hai.`,
       detailLabel: "Reminder Date",
@@ -1104,7 +1137,7 @@
 
   function handleExplainCharge() {
     const data = getActiveData();
-    state.awaitingConfirmation = "reminder";
+    state.awaitingConfirmation = null;
     state.awaitingInput = null;
     const diff = data.thisMonth.units - data.lastMonth.units;
     showResponseView({
@@ -1120,6 +1153,54 @@
       primaryLabel: "Pay karein",
       secondaryLabel: "Cancel",
       onPrimary: () => handlePayRequest(),
+    });
+  }
+
+  function handleBillCompare() {
+    const data = getActiveData();
+    state.awaitingConfirmation = null;
+    state.awaitingInput = null;
+
+    // Build month-by-month trend: history oldest→newest + current
+    const all = [...data.history].reverse(); // oldest first
+    const current = { month: "Is mahine", units: data.thisMonth.units, amount: data.thisMonth.amountDue };
+    all.push(current);
+
+    const prev = data.history[0]; // most recent past month
+    const unitDiff = data.thisMonth.units - prev.units;
+    const amtDiff  = data.thisMonth.amountDue - prev.amount;
+    const pct      = Math.abs(Math.round((unitDiff / prev.units) * 100));
+    const trend    = unitDiff > 0 ? "↑ Badh raha hai" : unitDiff < 0 ? "↓ Kam hua hai" : "→ Same hai";
+    const trendSpeech = unitDiff > 0
+      ? `Haan, bill badha hai. Pichli baar se ${Math.abs(unitDiff)} units aur ${Math.abs(amtDiff)} rupaye zyada hai.`
+      : unitDiff < 0
+        ? `Nahi, bill kam hua hai. Pichli baar se ${Math.abs(unitDiff)} units aur ${Math.abs(amtDiff)} rupaye kam hai.`
+        : "Bill pichle mahine jaisa hi hai.";
+
+    const whyNote = unitDiff > 15
+      ? `Itna badha isliye: ${data.explanationNoteHi}`
+      : unitDiff < -10
+        ? "Usage kaafi theek raha, is mahine kharcha kam hua."
+        : "Usage normal range mein hai.";
+
+    const rows = all.map((h) => ({
+      label: h.month,
+      value: `${h.units} units · Rs ${h.amount}`,
+      warn: h === current && unitDiff > 0,
+    }));
+    rows.push({ label: "Trend", value: trend });
+    rows.push({ label: "Pichli baar se farq", value: `${unitDiff > 0 ? "+" : ""}${unitDiff} units  |  Rs ${amtDiff > 0 ? "+" : ""}${amtDiff}`, warn: amtDiff > 0 });
+
+    showResponseView({
+      title: `Bill ${unitDiff >= 0 ? "Badha" : "Kam Hua"} (${pct}%)`,
+      answerHi: `${trendSpeech} ${whyNote}`,
+      speechHi: `${trendSpeech} ${whyNote}`,
+      rows,
+      tip: `Avg (3 mahine): ${Math.round(data.history.reduce((s, h) => s + h.units, 0) / data.history.length)} units per mahine`,
+      primaryLabel: "Bill kyun badha?",
+      secondaryLabel: "Pay karein",
+      onPrimary: () => handleExplainCharge(),
+      onSecondary: () => handlePayRequest(),
     });
   }
 
@@ -1441,8 +1522,8 @@
       if (isDecliningFollowup) {
         showResponseView({
           title: "Theek hai",
-          answerHi: "Theek hai, reminder nahi lagaya gaya. Kuch aur poochhein ya home par jayein.",
-          speechHi: "Theek hai, reminder nahi lagaya gaya.",
+          answerHi: "Theek hai, kuch nahi kiya gaya. Kuch aur poochhein ya home par jayein.",
+          speechHi: "Theek hai, kuch nahi kiya gaya.",
           primaryLabel: "Home par jayein",
           hideSecondary: true,
           onPrimary: () => goHome(),
@@ -1487,8 +1568,9 @@
       case "usage_alert": handleUsageAlert(); break;
       case "confirm": handleConfirm(); break;
       case "bill_amount": handleBillAmount(); break;
+      case "bill_compare": handleBillCompare(); break;
       case "due_date": handleDueDate(); break;
-      case "reminder": handleSetReminder(); break;
+      case "reminder": askReminderConfirm(); break;
       case "explain_charge": handleExplainCharge(); break;
       case "pay": handlePayRequest(); break;
       default: handleUnknown(); break;
