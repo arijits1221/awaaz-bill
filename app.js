@@ -159,6 +159,30 @@
     chatHistory: [], // [{user, bot}] all past turns
   };
 
+  async function apiCall(method, url, body) {
+    try {
+      const res = await fetch(url, {
+        method,
+        headers: body ? { "Content-Type": "application/json" } : undefined,
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      if (!res.ok) return null;
+      return await res.json();
+    } catch (_e) {
+      return null; // Graceful fallback when hosted statically without Node backend
+    }
+  }
+
+  async function syncWithBackend() {
+    const res = await apiCall("GET", "/api/connections");
+    if (!res || !res.ok || !res.connections) return;
+    Object.assign(connections, res.connections);
+    if (res.reminders) {
+      state.reminderSet = { ...state.reminderSet, ...res.reminders };
+    }
+    if (state.screen === "home") renderHome();
+  }
+
   function saveAccount() {
     try {
       localStorage.setItem(
@@ -1192,6 +1216,7 @@
     state.reminderSet[state.connectionKey] = true;
     state.awaitingConfirmation = "pay_offer";
     state.awaitingInput = null;
+    apiCall("POST", "/api/reminders", { connectionKey: state.connectionKey, enabled: true });
     showResponseView({
       title: "Reminder set ✓",
       answerHi: `Reminder set: 2 din pehle. ${dates.reminderDisplay} ko aapko yaad dilaya jayega.`,
@@ -1446,6 +1471,7 @@
     }
     state.awaitingInput = null;
     const used = newVal - prev;
+    apiCall("POST", "/api/meter-reading", { connectionKey: state.connectionKey, reading: newVal });
     showResponseView({
       title: "Reading Submitted",
       answerHi: `Reading ${newVal} darj ho gayi (simulated). Is baar ${used} units kharch hui hain.`,
@@ -1590,6 +1616,11 @@
     const digits = extractDigits(rawText);
     if (digits === data.demoPin) {
       state.awaitingInput = null;
+      apiCall("POST", "/api/payments", { connectionKey: state.connectionKey, pin: digits }).then((res) => {
+        if (res && res.transaction && res.transaction.txnId) {
+          state.lastTxnId = res.transaction.txnId;
+        }
+      });
       handlePaySuccess();
     } else {
       state.awaitingInput = "pay_pin";
@@ -1787,11 +1818,18 @@
     state.connectionKey = matched.id;
     state.loggedIn = true;
     saveAccount();
+    apiCall("POST", "/api/auth/signup", {
+      name: state.userName,
+      mobile: state.userMobile,
+      connectionNumber: signupConn.value,
+      lang: state.lang,
+    });
     goHome(`Namaste ${state.userName} ji. Aapka account ban gaya hai.`);
   });
 
   sendOtpBtn.addEventListener("click", () => {
     loginOtp.value = "1234";
+    apiCall("POST", "/api/auth/send-otp", { mobile: loginMobile.value.trim() || "9876543210" });
     showStatusBanner("Demo OTP: 1234 bhej diya gaya hai.", "Demo OTP: 1234 pre-filled.");
   });
 
@@ -1805,6 +1843,7 @@
     state.loggedIn = true;
     if (!state.savedMeters.length) state.savedMeters = ["home"];
     saveAccount();
+    apiCall("POST", "/api/auth/login", { mobile: state.userMobile, otp: loginOtp.value.trim() });
     goHome(`Namaste ${state.userName} ji.`);
   });
 
@@ -1818,6 +1857,7 @@
     }
     state.userMobile = nextMob;
     saveAccount();
+    apiCall("PATCH", "/api/profile", { mobile: nextMob });
     profileMobileDisplay.textContent = `Mobile: ${state.userMobile}`;
     showStatusBanner("Mobile number badal diya gaya.", "Mobile number updated.");
   });
@@ -1844,6 +1884,7 @@
     state.connectionKey = matched.id;
     addMeterConn.value = "";
     saveAccount();
+    apiCall("POST", "/api/connections/add", { connectionNumber: rawConn });
     showProfileScreen();
     showStatusBanner(
       `${matched.labelHi} meter joda gaya.`,
@@ -1940,6 +1981,7 @@
 
   // --- Boot ---
   loadAccount();
+  syncWithBackend();
   if (state.loggedIn) {
     goHome();
   } else if (state.lang) {

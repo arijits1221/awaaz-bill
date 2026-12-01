@@ -1,0 +1,9 @@
+{
+  "name": "awaaz-bill",
+  "version": "1.0.0",
+  "description": "Voice-first electricity bill assistant with zero-dependency Node.js backend",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

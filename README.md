@@ -24,26 +24,26 @@ A responsive, glassmorphism hackathon prototype of a voice-first electricity bil
 
 ## Files
 
+- `server.js` — Zero-dependency Node.js HTTP backend & REST API (`/api/*`) with persistent JSON storage (`data/db.json`).
+- `package.json` — Project manifest (`npm start` runs `node server.js`).
 - `index.html` — Single-page layout covering Language Picker, Hero, Signup/OTP Login, Profile, Home Dashboard, Listening, and Conversation screens.
 - `styles.css` — Pastel mesh glassmorphism UI (`backdrop-filter`, `>= 56px` touch targets, responsive down to `360px`).
 - `mockBillData.js` — Sample simulated bill data (6-month history, usage baselines, outage status, and demo PIN `4567`).
-- `app.js` — Web Speech API (`SpeechRecognition` & `SpeechSynthesis`), intent parser, scrollable chat history, and state machine.
+- `app.js` — Web Speech API (`SpeechRecognition` & `SpeechSynthesis`), intent parser, scrollable chat history, backend API sync (with static fallback), and state machine.
 - `awaaz-bill-demo.webm` — 2m 27s voice-first demo video with spoken narration.
 - `DEMO_SCRIPT.md` — 60-second live pitch script.
 
 ## How to Run Locally
 
-Serve the folder over `localhost` (or HTTPS) so the browser allows microphone access:
+Start the Node.js backend + web app on `localhost` (required for microphone access and `/api/*` persistence):
 
 ```bash
-# Option 1: Python
-python -m http.server 8000
-
-# Option 2: Node.js
-npx serve .
+# Recommended: Node.js backend + frontend (no npm install needed)
+node server.js
+# or: npm start
 ```
 
-Then open `http://localhost:8000` in your browser.
+Then open `http://localhost:8000` in your browser. *(If hosted statically on GitHub Pages, `app.js` gracefully falls back to `mockBillData.js` + `localStorage`.)*
 
 ## Browser Notes
 
